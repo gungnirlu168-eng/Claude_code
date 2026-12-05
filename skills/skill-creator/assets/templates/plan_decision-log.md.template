@@ -1,0 +1,9 @@
+# {{skill_name}} — 開發決策紀錄
+
+這份文件記錄這個 skill 的開發過程中做的決策與理由(ADR 風格),方便未來修改時理解脈絡。屬於 `.dev/`(開發期鷹架),會 commit,但不是 Claude Code 平台會讀取/skill 本文會依賴的內容。
+
+## {{date}} — 初始建立
+
+- 建立者:skill-creator(Create 模式)
+- 目的:TODO
+- 關鍵決策:TODO

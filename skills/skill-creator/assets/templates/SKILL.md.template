@@ -1,0 +1,15 @@
+---
+name: {{skill_name}}
+description: "TODO: 用一句話寫清楚 TRIGGER(什麼關鍵字/情境該喚起這個 skill)與 SKIP(哪些情境不該誤觸發)。這段文字每次對話都會被載入,請保持精簡。"
+---
+
+# {{skill_name}}
+
+TODO: 說明這個 skill 要解決什麼問題、核心行為流程。
+
+## 使用的資源
+
+- TODO: 若有 `references/`,列出並說明何時該讀哪份文件
+- TODO: 若有 `scripts/`,列出並說明何時該執行哪個腳本
+- TODO: 若有 `assets/`,列出並說明何時該使用哪份素材
+{{STATE_SECTION}}

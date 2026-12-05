@@ -1,0 +1,7 @@
+測試固件:驗證 init_skill.py 的基本行為
+
+指令:
+    powershell -File scripts/init_skill.ps1 -Name scaffold-smoke-test -WithState -WithEnv -WithReferences -WithScripts -WithAssets
+
+預期:在 skills/scaffold-smoke-test/ 產生完整三層結構(見 ../output/expected-tree.txt)。
+這個測試 skill 僅用於驗證腳本行為,驗證完成後應刪除,不應留存於 repo。

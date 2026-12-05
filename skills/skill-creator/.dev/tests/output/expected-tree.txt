@@ -1,0 +1,12 @@
+skills/scaffold-smoke-test/
+├── SKILL.md
+├── STATE.md
+├── references/.gitkeep
+├── scripts/.gitkeep
+├── assets/.gitkeep
+└── .dev/
+    ├── plan/decision-log.md
+    ├── env/.env.example
+    ├── tests/input/.gitkeep
+    ├── tests/output/.gitkeep
+    └── tmp/.gitkeep

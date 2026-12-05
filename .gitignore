@@ -2,3 +2,8 @@
 *.log
 .DS_Store
 Thumbs.db
+
+# skill 開發期鷹架(每個 skill 的 .dev/ 內):保留結構,忽略敏感值與暫存內容
+skills/*/.dev/env/.env
+skills/*/.dev/tmp/*
+!skills/*/.dev/tmp/.gitkeep

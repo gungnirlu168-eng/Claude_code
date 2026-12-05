@@ -10,5 +10,22 @@
   settings.json      # 專案層級設定(共用,會 commit)
 skills/
   <skill-name>/
-    SKILL.md         # 每個 skill 的定義
+    SKILL.md         # 必要:frontmatter(name, description)+ 本文
+    references/      # 選用:給 Claude 查閱的知識性文件
+    scripts/         # 選用:本文會指示執行的腳本
+    assets/          # 選用:輸出產物會用到的靜態素材
+    STATE.md         # 選用:skill 自管的持久狀態(需在本文寫明讀寫時機)
+    .dev/            # 開發期鷹架,跟上述正式內容分層
+      plan/decision-log.md
+      env/.env.example   # .env 本身 gitignore
+      tests/{input,output}/
+      tmp/               # gitignore
 ```
+
+新增/修改 skill 一律透過呼叫 `skill-creator`(見 `skills/skill-creator/`)完成,確保結構一致。完整規範見 `skills/skill-creator/references/skill-structure-guide.md`。
+
+## 目前的 skill
+
+| skill | 說明 |
+|---|---|
+| [skill-creator](skills/skill-creator/SKILL.md) | 建立/更新/驗證/退役其他 skill 的骨架與目錄結構 |
