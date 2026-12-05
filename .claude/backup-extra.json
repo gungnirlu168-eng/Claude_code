@@ -1,0 +1,9 @@
+{
+  "include": [
+    "fin-agent/KB",
+    "fin-agent/.dev/tmp/lecture-images",
+    "fin-baban-sell/.dev/tmp",
+    "~/.claude/backup-logs/skills",
+    "~/.claude/projects/c--D-disk-GAI-claude-code-skills/memory"
+  ]
+}
