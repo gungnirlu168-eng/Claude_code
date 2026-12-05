@@ -1,0 +1,3 @@
+*/.dev/env/.env
+*/.dev/tmp/*
+!*/.dev/tmp/.gitkeep

@@ -1,11 +1,11 @@
 ---
 name: skill-creator
-description: 用來在這個 repo 裡建立、修改、檢查或退役一個 Claude Code skill 的骨架與目錄結構(三層式:正式內容 SKILL.md/references/scripts/assets、自管狀態 STATE.md、開發期鷹架 .dev/)。觸發情境:使用者說「幫我建立一個新 skill」「幫這個 skill 補上 scripts」「檢查這個 skill 符不符合規範」「這個 skill 不要了/退役」,或任何要在 skills/ 目錄下新增/調整 skill 資料夾結構的需求。不要用於:實際撰寫某個 skill 的業務邏輯內容(那是 SKILL.md 本文該做的事,skill-creator 只負責骨架與結構,不負責幫你想這個 skill 要怎麼解決問題);不要用於跟 skill 目錄結構無關的一般程式開發任務。
+description: 用來在這個 repo 裡建立、修改、檢查或退役一個 Claude Code skill 的骨架與目錄結構(三層式:正式內容 SKILL.md/references/scripts/assets、自管狀態 STATE.md、開發期鷹架 .dev/)。觸發情境:使用者說「幫我建立一個新 skill」「幫這個 skill 補上 scripts」「檢查這個 skill 符不符合規範」「這個 skill 不要了/退役」,或任何要在這個 repo 的根目錄下新增/調整 skill 資料夾結構的需求。不要用於:實際撰寫某個 skill 的業務邏輯內容(那是 SKILL.md 本文該做的事,skill-creator 只負責骨架與結構,不負責幫你想這個 skill 要怎麼解決問題);不要用於跟 skill 目錄結構無關的一般程式開發任務。
 ---
 
 # skill-creator
 
-這個 skill 負責在 `skills/<skill-name>/` 底下建立、更新、驗證、退役其他 skill 的骨架,確保整個 repo 的 skill 結構一致。完整規範請見 [references/skill-structure-guide.md](references/skill-structure-guide.md)——執行任何動作前先讀過這份文件。
+這個 skill 負責在這個 repo 的根目錄下建立、更新、驗證、退役其他 skill 的骨架(每個 skill 是根目錄下的一個 `<skill-name>/` 資料夾),確保整個 repo 的 skill 結構一致。完整規範請見 [references/skill-structure-guide.md](references/skill-structure-guide.md)——執行任何動作前先讀過這份文件。
 
 ## 核心原則(務必記住)
 
@@ -14,7 +14,7 @@ description: 用來在這個 repo 裡建立、修改、檢查或退役一個 Cla
    - **Tier 2(自管狀態)**:`STATE.md`(選用)。平台**不會**自動載入這個檔案——它只是一份普通檔案,必須在該 skill 的 SKILL.md 本文裡明確寫「什麼時候要讀它、什麼時候要寫回它」,否則它就是死文件。只有該 skill 真的需要跨次對話保留狀態時才建立。
    - **Tier 3(開發期鷹架)**:`.dev/`,內含 `plan/`(開發規劃/決策紀錄)、`env/`(`.env.example` 可 commit,`.env` 實際敏感值要 gitignore)、`tests/{input,output}`(開發期測試固件,不是 skill 執行時的 I/O channel)、`tmp/`(跟該 skill 邏輯緊密綁定、需要固定相對路徑保留的暫存;純粹臨時性暫存還是建議用 session 的 scratchpad,不要濫用這裡)。
 2. **不要建空殼資料夾**:`references/`、`scripts/`、`assets/`、`STATE.md`、`.dev/env/` 只有在真的需要時才建立;`.dev/plan/`、`.dev/tests/`、`.dev/tmp/` 預設固定建立。
-3. **絕不覆寫既有內容**:建立前一定先確認 `skills/<name>/` 是否已存在。
+3. **絕不覆寫既有內容**:建立前一定先確認根目錄下的 `<name>/` 是否已存在。
 
 ## 模式判斷
 
@@ -30,21 +30,21 @@ description: 用來在這個 repo 裡建立、修改、檢查或退役一個 Cla
 ## Create 模式
 
 1. 確認 skill 名稱是 kebab-case(全小寫、用 `-` 連接)。
-2. 檢查 `skills/<name>/` 是否已存在——若存在,改走 **Update** 模式,並告知使用者。
+2. 檢查根目錄下的 `<name>/` 是否已存在——若存在,改走 **Update** 模式,並告知使用者。
 3. 跟使用者確認(或依對話上下文合理判斷)這個新 skill 是否需要:
    - `references/`、`scripts/`、`assets/`(依內容性質)
    - `STATE.md`(是否需要跨次對話保留狀態)
    - `.dev/env/`(是否需要環境參數/密鑰)
-4. 執行 `powershell -File skills/skill-creator/scripts/init_skill.ps1 -Name <name> [-WithState] [-WithEnv] [-WithReferences] [-WithScripts] [-WithAssets]` 產生骨架。這個腳本會:
+4. 執行 `powershell -File skill-creator/scripts/init_skill.ps1 -Name <name> [-WithState] [-WithEnv] [-WithReferences] [-WithScripts] [-WithAssets]` 產生骨架。這個腳本會:
    - 套用 `assets/templates/` 下的範本,代換 `{{skill_name}}` 等變數
    - 若帶 `--with-state`,在產出的 `SKILL.md` 範本中插入對應的 STATE.md 讀寫指令段落
-   - 固定建立 `.dev/plan/decision-log.md`、`.dev/tests/{input,output}/`、`.dev/tmp/.gitkeep`
-   - 冪等地把 `.gitignore` 規則(`skills/*/.dev/env/.env`、`skills/*/.dev/tmp/*`)寫入專案根目錄 `.gitignore`(若已存在規則則不重複寫入)
+   - 固定建立 `.dev/plan/decision-log.md`、`.dev/plan/handoff.md`、`.dev/tests/{input,output}/`、`.dev/tmp/.gitkeep`
+   - 冪等地把 `.gitignore` 規則(`*/.dev/env/.env`、`*/.dev/tmp/*`)寫入專案根目錄 `.gitignore`(若已存在規則則不重複寫入)
 5. 提示使用者填寫 `SKILL.md` frontmatter 的 `description`,依照以下檢查清單:
    - **TRIGGER**:明確寫出什麼關鍵字/情境應該喚起這個 skill
    - **SKIP**:明確寫出哪些情境不該誤觸發,避免跟其他已安裝 skill 重疊(可參考目前已安裝 skill 的 description 風格)
    - **精簡**:description 每次對話都會被載入到 context,避免冗長
-6. 完成後執行 `powershell -File skills/skill-creator/scripts/validate_skill.ps1 -Path skills/<name>` 驗證。
+6. 完成後執行 `powershell -File skill-creator/scripts/validate_skill.ps1 -Path <name>` 驗證。
 7. 提醒使用者同步更新專案根目錄 `README.md` 的 skill 清單。
 
 ## Update 模式
@@ -54,7 +54,7 @@ description: 用來在這個 repo 裡建立、修改、檢查或退役一個 Cla
 
 ## Validate 模式
 
-執行 `powershell -File skills/skill-creator/scripts/validate_skill.ps1 -Path skills/<name>`,檢查:
+執行 `powershell -File skill-creator/scripts/validate_skill.ps1 -Path <name>`,檢查:
 - `SKILL.md` frontmatter 是否完整(`name`、`description` 存在;`description` 長度與是否包含明確觸發/排除情境)
 - 三層式分層是否正確(SKILL.md 本文是否誤把 `.dev/` 底下的開發期檔案當成執行時必要依賴)
 - 若存在 `STATE.md`,SKILL.md 本文是否有提到如何讀寫它(避免死文件)
@@ -64,7 +64,7 @@ description: 用來在這個 repo 裡建立、修改、檢查或退役一個 Cla
 
 ## Retire 模式
 
-1. 詢問使用者是要**刪除**還是**歸檔**(移到 `skills/.trash/<name>/`,或在 `SKILL.md` frontmatter 的 description 開頭加 `[DEPRECATED]`)。
+1. 詢問使用者是要**刪除**還是**歸檔**(移到根目錄下的 `.trash/<name>/`,或在 `SKILL.md` frontmatter 的 description 開頭加 `[DEPRECATED]`)。
 2. 更新 `README.md`,移除或標記該 skill 的索引項目。
 
 ## 參考資料

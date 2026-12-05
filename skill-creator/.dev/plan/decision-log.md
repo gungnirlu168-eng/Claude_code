@@ -24,3 +24,11 @@
    理由:Claude Code 的 skill 沒有正式的函式呼叫式 I/O 介面,靠觸發詞 + SKILL.md 指令運作;套用「模組有 input/output」的思維容易誤導維護者以為資料夾存在就會自動生效。
 
 **範圍邊界**:這次只建立 skill-creator 本身與專案骨架(`.claude/settings.json`、`.claude/CLAUDE.md`、`.gitignore`),不建立任何功能性範例 skill,也不處理使用者未來要做的「理財 agent」(留給另一個 session)。
+
+## 2026-12-05 — 拿掉多餘的一層 `skills/`
+
+**背景**:repo 根目錄本身就叫 `skills`,內部又建了同名的 `skills/` 子資料夾放每個 skill,變成 `.../skills/skills/skill-creator` 這種多餘雙層巢狀。使用者指出後要求精簡成一層。
+
+> **注意**:這則條目之前(「初始設計」)寫的 `skills/<name>/`、`skills/skill-creator/` 這類路徑,都是**當時**的結構描述,已經不是現在的實際路徑——現在每個 skill 直接放在 repo 根目錄下(例如 `skill-creator/`、`fin-agent/`),不要照抄舊條目裡的路徑。
+
+**關鍵決策**:用 `git mv` 把 `skills/skill-creator` → `skill-creator`、`skills/fin-agent` → `fin-agent`,移除空的 `skills/` 容器資料夾;同步修正 `init_skill.ps1`/`validate_skill.ps1` 的路徑推導邏輯(原本要往上兩層才到 repo root,現在只要一層),並更新所有寫死路徑字串的文件(`SKILL.md`、`skill-structure-guide.md`、`.gitignore`、`README.md`、測試固件等)。歷史 `decision-log.md` 條目的文字本身不回頭改,只在這裡加註說明。

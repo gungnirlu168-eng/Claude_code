@@ -1,4 +1,4 @@
-skills/scaffold-smoke-test/
+scaffold-smoke-test/
 ├── SKILL.md
 ├── STATE.md
 ├── references/.gitkeep

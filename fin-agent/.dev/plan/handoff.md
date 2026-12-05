@@ -26,17 +26,12 @@
 ## 建議的下一步
 
 1. 跟使用者確認第一個要做的具體理財功能是什麼(記帳?預算?投資?稅務?)。
-2. 用 `powershell -File skills/skill-creator/scripts/init_skill.ps1 -Name fin-<capability> [flags]` 建立對應子 skill。
+2. 用 `powershell -File skill-creator/scripts/init_skill.ps1 -Name fin-<capability> [flags]` 建立對應子 skill(skill-creator 現在直接在 repo 根目錄下,路徑不再帶 `skills/` 前綴)。
 3. 建立該子 skill 前,先讀過本 skill 的 `references/financial-data-policy.md` 與 `skill-creator` 的「敏感個人資料處理原則」。
 4. 若該子 skill 會碰到真實資料,跟使用者確認具體存放路徑,並回來更新 `financial-data-policy.md` 的待決項目。
 5. 新子 skill 建好後,回來更新 `../SKILL.md` 的「家族成員清單」。
 
 ## Git 狀態
 
-截至這份文件寫入時,以下檔案**尚未 commit**(仍是 untracked/modified,`git status` 可確認):
-- `skills/fin-agent/`(整個,新增)
-- `skills/skill-creator/`(整個,新增,含這次新加的 handoff.md 機制)
-- `.claude/CLAUDE.md`、`.gitignore`、`README.md`(修改)
-- `.claude/settings.json`(新增,內容已包含權限設定,非本次工作異動)
-
-接手者應先確認 `git status` 是否跟上述一致,再決定是否要先 commit 才繼續開發。
+- commit `b683cf6` 已經把 `fin-agent`(當時路徑是 `skills/fin-agent/`)、`skill-creator` 等都 commit 進去了。
+- 2026-12-05 做了一次目錄扁平化(拿掉多餘的 `skills/` 容器層,`fin-agent` 現在直接在 repo 根目錄下),用 `git mv` 保留歷史,**這次異動截至目前還沒 commit**。接手者應先確認 `git status`。

@@ -2,9 +2,9 @@
 檢查一個 skill 資料夾是否符合三層式規範。
 
 用法:
-    powershell -File scripts/validate_skill.ps1 -Path <skills/<name> 路徑>
+    powershell -File scripts/validate_skill.ps1 -Path <skill 資料夾路徑,如 fin-agent>
 
-詳見 skills/skill-creator/references/skill-structure-guide.md
+詳見 skill-creator/references/skill-structure-guide.md
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Path
@@ -86,7 +86,7 @@ else {
         Report "WARN" "STATE.md 存在,但 SKILL.md 本文沒有提到它——STATE.md 可能是死文件(平台不會自動讀寫它)"
     }
 
-    $projectRoot = Split-Path -Parent (Split-Path -Parent $SkillDir)
+    $projectRoot = Split-Path -Parent $SkillDir   # skill 資料夾直接放在 repo root 下,上一層就是 root
     $gitignorePath = Join-Path $projectRoot ".gitignore"
     $gitignoreText = ""
     if (Test-Path $gitignorePath) {

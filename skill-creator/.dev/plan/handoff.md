@@ -4,7 +4,9 @@
 
 ## 目前狀態
 
-`skill-creator` 已完整建好並實測可用(PowerShell 版,不是 Python——這台機器原本沒裝 Python,後來才另外用 winget 裝了 3.12,但 `skill-creator` 的腳本沒有改回 Python,目前維持 PowerShell):
+`skill-creator` 已完整建好並實測可用(PowerShell 版,不是 Python——這台機器原本沒裝 Python,後來才另外用 winget 裝了 3.12,但 `skill-creator` 的腳本沒有改回 Python,目前維持 PowerShell)。
+
+**2026-12-05 補充**:原本每個 skill 放在 `skills/<name>/`(repo 根目錄下又多一層跟 repo 自己同名的 `skills/` 容器資料夾),已拿掉這層多餘巢狀——現在 `skill-creator`、`fin-agent` 都直接放在 repo 根目錄下。`init_skill.ps1`/`validate_skill.ps1` 的路徑推導邏輯已同步修正(少一次 `Split-Path -Parent`)。詳見 `decision-log.md` 的對應條目。
 
 - `SKILL.md`:Create/Update/Validate/Retire 四種模式都已定義。
 - `references/skill-structure-guide.md`:三層式結構規範,另外已加入「敏感個人資料處理原則」通用章節(給所有 skill 用,不限理財)。
@@ -29,4 +31,5 @@
 
 ## Git 狀態
 
-截至這份文件寫入時,`skills/skill-creator/` 整個資料夾**尚未 commit**(untracked),跟 `skills/fin-agent/`、`.claude/CLAUDE.md`、`.gitignore`、`README.md`、`.claude/settings.json` 一起待處理。
+- commit `b683cf6`(「Add skill-creator meta-skill and fin-agent skeleton」)已經落地,當時路徑還是 `skills/skill-creator/`、`skills/fin-agent/`。
+- 2026-12-05 的目錄扁平化(拿掉多餘的 `skills/` 容器層)是用 `git mv` 做的,保留檔案歷史,但**這次異動截至目前還沒 commit**——接手者應先確認 `git status`,看到的應該是 rename + 少數檔案內容修改(路徑字串更新),不是新增/刪除。

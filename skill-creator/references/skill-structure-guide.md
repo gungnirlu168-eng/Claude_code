@@ -11,6 +11,8 @@ Claude Code 平台對 skill 資料夾裡的內容,只有兩種真正的「自動
 
 除此之外,平台**不會**自動做任何事——不會自動讀取 skill 資料夾裡的 `CLAUDE.md`(平台只認 cwd 與其父層目錄的 `CLAUDE.md`,以及 user-level `~/.claude/CLAUDE.md`),也不會自動把某個資料夾當成「這個 skill 的記憶」或「這個 skill 的輸入/輸出」。
 
+> 每個 skill 是這個 repo **根目錄下**的一個資料夾(例如 `skill-creator/`、`fin-agent/`),不需要額外的容器資料夾包著。下面的樹狀圖都以 `<name>/` 代表「這個 skill 自己的資料夾」。
+
 因此,把「平台真的會用到的東西」跟「人類開發過程中用到的東西」混在同一層,會導致:
 - 分不清楚這個 skill 執行時到底依賴哪些檔案
 - 資料夾肥大、難以維護
@@ -21,7 +23,7 @@ Claude Code 平台對 skill 資料夾裡的內容,只有兩種真正的「自動
 ## Tier 1 — 正式內容(平台會讀取 / SKILL.md 本文會主動引用)
 
 ```
-skills/<name>/
+<name>/
 ├── SKILL.md        # 必要。frontmatter(name, description)+ 本文(行為指示)
 ├── references/     # 選用。給 Claude 查閱的知識性文件(範本、規範、golden 參考等)
 ├── scripts/         # 選用。SKILL.md 本文會指示執行的可執行腳本
@@ -34,7 +36,7 @@ skills/<name>/
 ## Tier 2 — 自管狀態(by convention,非平台機制)
 
 ```
-skills/<name>/
+<name>/
 └── STATE.md         # 選用。這個 skill 自己管理的持久狀態
 ```
 
@@ -46,7 +48,7 @@ skills/<name>/
 ## Tier 3 — 開發期鷹架(`.dev/`,跟 Tier 1/2 明確分層)
 
 ```
-skills/<name>/.dev/
+<name>/.dev/
 ├── plan/
 │   ├── decision-log.md   # 開發決策紀錄(ADR 風格)——記錄「為什麼這樣做」
 │   └── handoff.md        # 交接摘要——記錄「現在狀態、接下來該做什麼」,給下一個接手的 session/人看
@@ -69,9 +71,9 @@ skills/<name>/.dev/
 ## `.gitignore` 規則(專案根目錄,所有 skill 共用)
 
 ```
-skills/*/.dev/env/.env
-skills/*/.dev/tmp/*
-!skills/*/.dev/tmp/.gitkeep
+*/.dev/env/.env
+*/.dev/tmp/*
+!*/.dev/tmp/.gitkeep
 ```
 
 `.dev/plan/`、`.dev/tests/` 底下的內容**要 commit**(它們記錄了開發脈絡與回歸測試基準,對未來維護有價值);只有 `.dev/env/.env`(真實敏感值)與 `.dev/tmp/` 的內容(純暫存)要排除。
@@ -98,7 +100,7 @@ skills/*/.dev/tmp/*
 
 ## 新 skill 的 Create 檢查清單
 
-1. 名稱是否已存在衝突(`skills/<name>/` 不能已存在)。
+1. 名稱是否已存在衝突(根目錄下的 `<name>/` 不能已存在)。
 2. Tier 1 只建真的需要的子資料夾。
 3. 若建立 `STATE.md`,`SKILL.md` 本文是否有對應的讀寫指示。
 4. `.dev/` 是否完整(plan/{decision-log.md, handoff.md}、tests/、tmp/ 固定建立;env/ 視需要)。

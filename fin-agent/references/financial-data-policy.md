@@ -4,7 +4,7 @@
 
 ## 先引用通用原則
 
-這份文件**延伸**、不重複定義 `skill-creator` 已訂的通用原則,完整內容見 [skills/skill-creator/references/skill-structure-guide.md](../../skill-creator/references/skill-structure-guide.md) 的「敏感個人資料處理原則」一節。核心底線(摘要):
+這份文件**延伸**、不重複定義 `skill-creator` 已訂的通用原則,完整內容見 [skill-creator/references/skill-structure-guide.md](../../skill-creator/references/skill-structure-guide.md) 的「敏感個人資料處理原則」一節。核心底線(摘要):
 
 - 真實敏感資料不進這個 repo 的任何路徑(包含 `.dev/`),即使有 gitignore 保護也不行。
 - 真實資料放在 repo 之外,由使用者在對話中明確指定路徑;scripts 只處理當下指定的路徑,不預設站內固定資料夾。

@@ -5,7 +5,7 @@
     powershell -File scripts/init_skill.ps1 -Name <skill-name> [-Update]
                 [-WithState] [-WithEnv] [-WithReferences] [-WithScripts] [-WithAssets]
 
-詳見 skills/skill-creator/references/skill-structure-guide.md
+詳見 skill-creator/references/skill-structure-guide.md
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Name,
@@ -22,8 +22,8 @@ $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $SkillCreatorDir = Split-Path -Parent $ScriptDir
 $TemplatesDir = Join-Path $SkillCreatorDir "assets\templates"
-$SkillsDir = Split-Path -Parent $SkillCreatorDir
-$ProjectRoot = Split-Path -Parent $SkillsDir
+$SkillsDir = Split-Path -Parent $SkillCreatorDir   # 現在就是 repo root(skill 資料夾直接放在根目錄下,不再多一層 skills/)
+$ProjectRoot = $SkillsDir
 
 if ($Name -notmatch '^[a-z0-9]+(-[a-z0-9]+)*$') {
     throw "錯誤:skill 名稱必須是 kebab-case(全小寫、數字、以 - 連接),收到:$Name"
@@ -135,7 +135,7 @@ if ($WithEnv) {
 $gitignoreUpdated = Ensure-GitignoreRules
 
 $mode = if ($Update) { "更新" } else { "建立" }
-Write-Host "skill-creator:$mode skills/$Name/ 完成"
+Write-Host "skill-creator:$mode $Name/ 完成"
 foreach ($r in $report) {
     Write-Host "  - $($r.Item): $($r.Status)"
 }
@@ -143,6 +143,6 @@ $gitignoreMsg = if ($gitignoreUpdated) { "已更新" } else { "規則已存在,�
 Write-Host "  - .gitignore: $gitignoreMsg"
 Write-Host ""
 Write-Host "下一步:"
-Write-Host "  1. 填寫 skills/$Name/SKILL.md 的 description(TRIGGER/SKIP)"
-Write-Host "  2. powershell -File `"$ScriptDir\validate_skill.ps1`" -Path skills/$Name"
+Write-Host "  1. 填寫 $Name/SKILL.md 的 description(TRIGGER/SKIP)"
+Write-Host "  2. powershell -File `"$ScriptDir\validate_skill.ps1`" -Path $Name"
 Write-Host "  3. 更新 README.md 的 skill 索引"

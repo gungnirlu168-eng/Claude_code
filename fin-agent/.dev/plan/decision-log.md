@@ -17,3 +17,11 @@
 
 - 背景:使用者問「可以讓別的 session 接手嗎?有沒有 handoff.md?」,發現原本只有 decision-log.md(記「為什麼」),沒有專門給下一個 session 看「現在狀態、接下來做什麼」的文件。
 - 決策:把 `handoff.md` 正式納入 `skill-creator` 的 `.dev/plan/` 範本與規範(見 `skill-structure-guide.md`),所有 skill 都固定產生這個檔案,不只 `fin-agent` 一次性處理。
+
+## 2026-12-05 — 路徑扁平化
+
+**背景**:repo 根目錄本身就叫 `skills`,原本每個 skill 又放在裡面多一層同名的 `skills/` 子資料夾(`skills/fin-agent/`),使用者要求拿掉這層多餘巢狀。
+
+> **注意**:上面條目裡提到的 `skills/<name>` 路徑都是當時的描述,現在 `fin-agent` 已經直接在 repo 根目錄下,不是 `skills/fin-agent/`。
+
+**決策**:用 `git mv skills/fin-agent fin-agent` 搬移,`SKILL.md`、`references/financial-data-policy.md`、`handoff.md` 裡寫死的路徑字串都同步更新(詳細清單見 `skill-creator` 的 decision-log 對應條目)。
