@@ -4,35 +4,52 @@
 
 ## 目前狀態
 
-- `fin-agent` 只是個人理財 skill 家族的**入口/總覽骨架**,本身不做任何實際財務計算。
-- 家族目前**沒有任何** `fin-<capability>` 子 skill(記帳、預算、投資、稅務都還沒建)。
-- 已有實質內容的檔案:
-  - `SKILL.md`:TRIGGER/SKIP 與本文已寫好,誠實標註家族是空的,也加了 `STATE.md`/`scripts/` 目前未使用的說明。
-  - `references/financial-data-policy.md`:財務領域的資料處理規範已寫好。
-  - `.dev/plan/decision-log.md`:已補上決策紀錄。
-- **2026-12-05 補齊**:`STATE.md`、`scripts/.gitkeep`、`.dev/env/.env.example` 這幾個一開始漏建的 baseline 項目,已用 `init_skill.ps1 -Update` 補上(原因:這些項目之前被設計成選用,使用者要求固定建立,詳見 decision-log)。
-- 仍是模板佔位(`.gitkeep`/TODO)、沒有實質內容:`STATE.md`、`scripts/`、`.dev/env/.env.example`、`.dev/tests/input/`、`.dev/tests/output/`、`.dev/tmp/`。
+- `fin-agent` 是個人理財 skill 家族的**入口/總覽**,本身不做財務計算。
+- 家族成員:`fin-baban-sell`(2026-12-06 建立)。`fetch_page.py` 另提供它使用的 `Session`(GET + 僅限分頁按鈕的 POST)。原始查詢的後續狀態見該 skill 的 handoff。
+- 已有 `scripts/fetch_page.py`(受限抓網頁:GET、https、白名單僅 `stocks.ddns.net`、拒絕 query/fragment、解析到非公網 IP 即中止、轉址逐跳檢查)。
+- `SKILL.md` 已寫入抓網頁規則;專案 `.claude/settings.json` 已加對應 allow。
+- `STATE.md` 目前未使用。
 
-## 已拍板的決策(理由詳見 decision-log.md)
+## 知識庫(2026-12-06)
 
-1. 架構:skill 家族,不建 subagent。
-2. 功能範疇:使用者會逐步補充需求,目前刻意不預先定義。
-3. 敏感資料底線:已提升為 `skill-creator` 的通用規範,`fin-agent` 只做財務領域延伸。
+- 目的:讓 skill 判斷標的股價貴或便宜。`KB/` 內容 gitignore,只有規則與範本進 git。
+- 21 講全文已匯入(6 個分頁、147 則版主貼文、390 張圖,下載失敗 0)。
+- 圖片在 `.dev/tmp/lecture-images/`(約 67 MB,暫存)。已轉寫 57 張(第 13 講全部、第 4–7 講命中估值詞者);**剩 333 張未轉**,講稿內沒有「圖中內容」區塊的就是未轉。
+- 刪圖條件:390 張全部轉寫、使用者抽查、列清單經確認後才刪。空的 `KB/lectures/images/`(只剩 `.gitkeep`)是否移除:待使用者決定。
+- 算法:`KB/valuation/method.md`;驗算:`KB/valuation/validation/lecture_examples.md`。
+
+### 下一步
+
+1. 寫淑價/貴價計算腳本:需使用者指定財報網站與市場。
+2. 確認 method.md 的待驗證項:IRR/PER 換軌條件、PER 法的 EPS 口徑、預期常利 0.9/0.1。
+3. 目前的盈再表淑貴價:使用者登入 Watchlist 後另存到 repo 外新資料夾,再寫解析腳本(只輸出代號、淑價、貴價、日期;不碰帳密或 cookie)。
+
+## 防衝突機制(2026-12-06)
+
+- `.claude/hooks/shared_repo_guard.py` 已註冊並實測會擋 `git add -A`;規則見 `.claude/CLAUDE.md`。
+- 測試:`.claude/hooks/test_shared_repo_guard.py`、`fin-agent/.dev/tests/test_fetch_page.py`。
+- 限制:用 shell 指令直接寫檔不受雜湊檢查。
+
+## 驗證結果(2026-12-05)
+
+- 抓首頁成功;其他網域、http、query、非 443 port、userinfo 皆被拒絕。
+- 轉址阻擋與私有 IP 阻擋:直接呼叫函式、替換 DNS 解析驗證(未對真實轉址伺服器測)。
+- `validate_skill.ps1` **未執行**:被 PowerShell 執行原則擋下。已讀腳本人工核對各檢查項,未發現問題。
+- allow 規則是否讓抓取「不跳詢問」:待使用者確認。
 
 ## 待決/未決項目
 
-- **真實財務資料要放在 repo 外的哪個具體路徑?** 還沒問過使用者,`financial-data-policy.md` 裡已明確標註這是待決項目。等第一個真的要處理真實資料的 `fin-<capability>` skill 要建立時,**必須先跟使用者確認這個路徑**,不要自己假設。
-- 幣別格式、收支分類法等財務領域共用慣例,目前只留框架,還沒有實質內容。
+- 已放寬 query:只接受一個 `user=<8 位作者>` 或 `goto=<數字>`(離線接受/拒絕案例全過)。
+- 討論串翻頁是 POST,但首頁列表的 `?goto=<回覆 id>` 連結可 GET 到該回覆所在頁(實測 pinkdavid 串到最後一頁)。`?user=` 從最舊的第 1 頁開始,查近期貼文沒用。
+- 原始查詢(WK2649~2650)已由 `fin-baban-sell` 跑過 WK2649。
+- 既有 allow `Bash(python *)` 範圍很寬,是否收窄未決定。
+- 真實財務資料的 repo 外存放路徑仍未定(見 `references/financial-data-policy.md`)。
 
-## 建議的下一步
+## 環境注意
 
-1. 跟使用者確認第一個要做的具體理財功能是什麼(記帳?預算?投資?稅務?)。
-2. 用 `powershell -File skill-creator/scripts/init_skill.ps1 -Name fin-<capability> [flags]` 建立對應子 skill(skill-creator 現在直接在 repo 根目錄下,路徑不再帶 `skills/` 前綴)。
-3. 建立該子 skill 前,先讀過本 skill 的 `references/financial-data-policy.md` 與 `skill-creator` 的「敏感個人資料處理原則」。
-4. 若該子 skill 會碰到真實資料,跟使用者確認具體存放路徑,並回來更新 `financial-data-policy.md` 的待決項目。
-5. 新子 skill 建好後,回來更新 `../SKILL.md` 的「家族成員清單」。
+- PATH 上的 `python` 是 Windows Store 假殼(exit 49);用 `C:/Users/PXYAH/AppData/Local/Programs/Python/Python312/python.exe`。
 
 ## Git 狀態
 
-- commit `b683cf6`(建立骨架)、`a86abf0`(目錄扁平化)都已 push 到 `origin/main`。
-- 這次補齊 `STATE.md`/`scripts/`/`.dev/env/` baseline 的調整**截至這份文件寫入時還沒 commit**。接手者應先確認 `git status`。
+- 2026-12-06 備份 commit(是否已 push 以 `git status` 為準)。
+- 刻意未納入版控:`fin-baban-sell/references/aliases.tsv`(名單可能反映持股)、`fin-baban-sell/.dev/env/.env.example`(內容未確認)。兩者是否納入待使用者決定。

@@ -7,3 +7,15 @@ Thumbs.db
 */.dev/env/.env
 */.dev/tmp/*
 !*/.dev/tmp/.gitkeep
+
+# fin-agent 知識庫:只 commit 規則、範本與 .gitkeep,實際內容留在本機
+fin-agent/KB/**
+!fin-agent/KB/**/
+!fin-agent/KB/README.md
+!fin-agent/KB/INDEX.template.md
+!fin-agent/KB/_templates/*.md
+!fin-agent/KB/**/.gitkeep
+__pycache__/
+
+# 使用者的持股匯出檔:真實財務資料,絕不進版控
+fin-agent/input/

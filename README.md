@@ -28,3 +28,5 @@
 | skill | 說明 |
 |---|---|
 | [skill-creator](skill-creator/SKILL.md) | 建立/更新/驗證/退役其他 skill 的骨架與目錄結構 |
+| [fin-agent](fin-agent/SKILL.md) | 個人理財 skill 家族入口;受限抓網頁腳本 |
+| [fin-baban-sell](fin-baban-sell/SKILL.md) | 巴班同學賣股:查指定週次賣出的台/美/日股標的 |

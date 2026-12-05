@@ -45,3 +45,7 @@
 3. `STATE.md` 固定建立後,為了不讓「死文件」WARN 變成每個 skill 都會有的無意義雜訊,規定:若暫時沒有跨對話狀態需求,SKILL.md 本文至少要寫一句「目前未使用,保留給未來需要時使用」。
 4. 回頭用 `init_skill.ps1 -Update` 幫 `fin-agent`、`skill-creator` 補齊缺的 `STATE.md`、`scripts/`(fin-agent)、`.dev/env/.env.example`,並在兩者的 SKILL.md 補上 STATE.md 的「目前未使用」說明。
 5. 順手修正一個小 bug:`-Update` backfill 時,若資料夾已經有真實內容(例如 `references/financial-data-policy.md`),腳本之前還是會多塞一個 `.gitkeep` 進去——改成先檢查資料夾是否已有任何內容,有就跳過,不再製造多餘的空殼標記檔。
+
+## 2026-12-06 — 結構規範新增選用 `KB/`
+
+`fin-agent` 需要會持續累積、且多半不進 git 的知識庫,放 `references/` 會混淆固定規範與累積內容。在 `skill-structure-guide.md` 補上選用 `KB/` 的條件;`init_skill.ps1`、`validate_skill.ps1` 未修改。
