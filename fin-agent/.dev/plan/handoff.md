@@ -7,10 +7,11 @@
 - `fin-agent` 只是個人理財 skill 家族的**入口/總覽骨架**,本身不做任何實際財務計算。
 - 家族目前**沒有任何** `fin-<capability>` 子 skill(記帳、預算、投資、稅務都還沒建)。
 - 已有實質內容的檔案:
-  - `SKILL.md`:TRIGGER/SKIP 與本文已寫好,誠實標註家族是空的。
+  - `SKILL.md`:TRIGGER/SKIP 與本文已寫好,誠實標註家族是空的,也加了 `STATE.md`/`scripts/` 目前未使用的說明。
   - `references/financial-data-policy.md`:財務領域的資料處理規範已寫好。
-  - `.dev/plan/decision-log.md`:已補上這次的決策紀錄。
-- 仍是模板佔位(.gitkeep)、沒有實質內容:`.dev/tests/input/`、`.dev/tests/output/`、`.dev/tmp/`。
+  - `.dev/plan/decision-log.md`:已補上決策紀錄。
+- **2026-12-05 補齊**:`STATE.md`、`scripts/.gitkeep`、`.dev/env/.env.example` 這幾個一開始漏建的 baseline 項目,已用 `init_skill.ps1 -Update` 補上(原因:這些項目之前被設計成選用,使用者要求固定建立,詳見 decision-log)。
+- 仍是模板佔位(`.gitkeep`/TODO)、沒有實質內容:`STATE.md`、`scripts/`、`.dev/env/.env.example`、`.dev/tests/input/`、`.dev/tests/output/`、`.dev/tmp/`。
 
 ## 已拍板的決策(理由詳見 decision-log.md)
 
@@ -33,5 +34,5 @@
 
 ## Git 狀態
 
-- commit `b683cf6` 已經把 `fin-agent`(當時路徑是 `skills/fin-agent/`)、`skill-creator` 等都 commit 進去了。
-- 2026-12-05 做了一次目錄扁平化(拿掉多餘的 `skills/` 容器層,`fin-agent` 現在直接在 repo 根目錄下),用 `git mv` 保留歷史,**這次異動截至目前還沒 commit**。接手者應先確認 `git status`。
+- commit `b683cf6`(建立骨架)、`a86abf0`(目錄扁平化)都已 push 到 `origin/main`。
+- 這次補齊 `STATE.md`/`scripts/`/`.dev/env/` baseline 的調整**截至這份文件寫入時還沒 commit**。接手者應先確認 `git status`。

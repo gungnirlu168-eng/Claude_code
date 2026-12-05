@@ -10,10 +10,10 @@ description: 用來在這個 repo 裡建立、修改、檢查或退役一個 Cla
 ## 核心原則(務必記住)
 
 1. **三層式結構**,不要把三層混在一起:
-   - **Tier 1(正式內容)**:`SKILL.md`(必要)、`references/`、`scripts/`、`assets/`(依需求選用)。這是 Claude Code 平台會讀取/skill 本文會主動引用的內容。
-   - **Tier 2(自管狀態)**:`STATE.md`(選用)。平台**不會**自動載入這個檔案——它只是一份普通檔案,必須在該 skill 的 SKILL.md 本文裡明確寫「什麼時候要讀它、什麼時候要寫回它」,否則它就是死文件。只有該 skill 真的需要跨次對話保留狀態時才建立。
-   - **Tier 3(開發期鷹架)**:`.dev/`,內含 `plan/`(開發規劃/決策紀錄)、`env/`(`.env.example` 可 commit,`.env` 實際敏感值要 gitignore)、`tests/{input,output}`(開發期測試固件,不是 skill 執行時的 I/O channel)、`tmp/`(跟該 skill 邏輯緊密綁定、需要固定相對路徑保留的暫存;純粹臨時性暫存還是建議用 session 的 scratchpad,不要濫用這裡)。
-2. **不要建空殼資料夾**:`references/`、`scripts/`、`assets/`、`STATE.md`、`.dev/env/` 只有在真的需要時才建立;`.dev/plan/`、`.dev/tests/`、`.dev/tmp/` 預設固定建立。
+   - **Tier 1(正式內容)**:`SKILL.md`(必要)、`references/`、`scripts/`(固定建立,即使暫時是空的)、`assets/`(唯一還選用的項目,依需求才建)。這是 Claude Code 平台會讀取/skill 本文會主動引用的內容。
+   - **Tier 2(自管狀態)**:`STATE.md`(固定建立)。平台**不會**自動載入這個檔案——它只是一份普通檔案,必須在該 skill 的 SKILL.md 本文裡明確寫「什麼時候要讀它、什麼時候要寫回它」,否則它就是死文件;如果暫時沒有跨對話狀態的需求,本文至少要寫一句「目前未使用,保留給未來需要時使用」,不要留空白。
+   - **Tier 3(開發期鷹架)**:`.dev/`,內含 `plan/`(開發規劃/決策紀錄)、`env/`(固定建立,至少有 `.env.example` 可 commit,`.env` 實際敏感值要 gitignore)、`tests/{input,output}`(開發期測試固件,不是 skill 執行時的 I/O channel)、`tmp/`(跟該 skill 邏輯緊密綁定、需要固定相對路徑保留的暫存;純粹臨時性暫存還是建議用 session 的 scratchpad,不要濫用這裡)。
+2. **baseline 固定建立,只有 `assets/` 選用**:`SKILL.md`、`STATE.md`、`references/`、`scripts/`、`.dev/{plan,env,tests,tmp}` 每次都固定建立,即使暫時是空的——這是使用者明確要求的最低基準,不要因為「避免空殼資料夾」自作主張省略。`assets/` 不在這個基準清單裡,只有實際需要素材檔案時才建立。
 3. **絕不覆寫既有內容**:建立前一定先確認根目錄下的 `<name>/` 是否已存在。
 
 ## 模式判斷
@@ -31,14 +31,10 @@ description: 用來在這個 repo 裡建立、修改、檢查或退役一個 Cla
 
 1. 確認 skill 名稱是 kebab-case(全小寫、用 `-` 連接)。
 2. 檢查根目錄下的 `<name>/` 是否已存在——若存在,改走 **Update** 模式,並告知使用者。
-3. 跟使用者確認(或依對話上下文合理判斷)這個新 skill 是否需要:
-   - `references/`、`scripts/`、`assets/`(依內容性質)
-   - `STATE.md`(是否需要跨次對話保留狀態)
-   - `.dev/env/`(是否需要環境參數/密鑰)
-4. 執行 `powershell -File skill-creator/scripts/init_skill.ps1 -Name <name> [-WithState] [-WithEnv] [-WithReferences] [-WithScripts] [-WithAssets]` 產生骨架。這個腳本會:
+3. 跟使用者確認(或依對話上下文合理判斷)這個新 skill 是否需要 `assets/`(唯一還選用的項目;`references/`、`scripts/`、`STATE.md`、`.dev/env/` 一律固定建立,不用問)。
+4. 執行 `powershell -File skill-creator/scripts/init_skill.ps1 -Name <name> [-WithAssets]` 產生骨架。這個腳本會:
    - 套用 `assets/templates/` 下的範本,代換 `{{skill_name}}` 等變數
-   - 若帶 `--with-state`,在產出的 `SKILL.md` 範本中插入對應的 STATE.md 讀寫指令段落
-   - 固定建立 `.dev/plan/decision-log.md`、`.dev/plan/handoff.md`、`.dev/tests/{input,output}/`、`.dev/tmp/.gitkeep`
+   - 固定建立 `SKILL.md`、`STATE.md`(含讀寫指令段落的 TODO)、`references/.gitkeep`、`scripts/.gitkeep`、`.dev/plan/{decision-log.md, handoff.md}`、`.dev/env/.env.example`、`.dev/tests/{input,output}/`、`.dev/tmp/.gitkeep`
    - 冪等地把 `.gitignore` 規則(`*/.dev/env/.env`、`*/.dev/tmp/*`)寫入專案根目錄 `.gitignore`(若已存在規則則不重複寫入)
 5. 提示使用者填寫 `SKILL.md` frontmatter 的 `description`,依照以下檢查清單:
    - **TRIGGER**:明確寫出什麼關鍵字/情境應該喚起這個 skill
@@ -70,3 +66,7 @@ description: 用來在這個 repo 裡建立、修改、檢查或退役一個 Cla
 ## 參考資料
 
 - [references/skill-structure-guide.md](references/skill-structure-guide.md) — 完整規範文件,任何不確定的細節都先查這份文件
+
+## 自管狀態
+
+- `STATE.md`:目前未使用,保留給未來需要跨對話狀態時使用(例如記住上次 Validate 發現但還沒修的項目)。

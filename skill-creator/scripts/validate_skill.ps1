@@ -102,11 +102,10 @@ else {
         Report "WARN" "存在 .dev/tmp/ 但專案 .gitignore 沒有排除其內容"
     }
 
-    foreach ($optional in @("references", "scripts", "assets")) {
-        $d = Join-Path $SkillDir $optional
-        if ((Test-Path $d) -and ((Get-ChildItem $d -Force | Measure-Object).Count -eq 0)) {
-            Report "WARN" "$optional/ 存在但是空的,建議移除空殼資料夾"
-        }
+    # references/、scripts/ 現在是固定建立的 baseline,空著是正常狀態,不檢查;只有 assets/ 還是選用,空了才值得提醒
+    $assetsDir = Join-Path $SkillDir "assets"
+    if ((Test-Path $assetsDir) -and ((Get-ChildItem $assetsDir -Force | Measure-Object).Count -eq 0)) {
+        Report "WARN" "assets/ 存在但是空的,建議移除空殼資料夾(assets/ 是選用項目)"
     }
 }
 

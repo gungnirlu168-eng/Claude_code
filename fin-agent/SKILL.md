@@ -18,3 +18,8 @@ description: 個人理財 skill 家族(fin-*)的入口與總覽。觸發情境:�
 ## 使用的資源
 
 - [references/financial-data-policy.md](references/financial-data-policy.md):`fin-*` 家族的財務資料處理規範,任何子 skill 建立前都要先讀過。
+- `scripts/`:目前沒有腳本,保留給未來需要共用邏輯時使用。
+
+## 自管狀態
+
+- `STATE.md`:目前未使用,保留給未來需要跨對話狀態時使用(例如記住使用者已表達過的理財需求,避免每次都重新問一輪)。

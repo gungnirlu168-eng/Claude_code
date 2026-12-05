@@ -32,3 +32,16 @@
 > **注意**:這則條目之前(「初始設計」)寫的 `skills/<name>/`、`skills/skill-creator/` 這類路徑,都是**當時**的結構描述,已經不是現在的實際路徑——現在每個 skill 直接放在 repo 根目錄下(例如 `skill-creator/`、`fin-agent/`),不要照抄舊條目裡的路徑。
 
 **關鍵決策**:用 `git mv` 把 `skills/skill-creator` → `skill-creator`、`skills/fin-agent` → `fin-agent`,移除空的 `skills/` 容器資料夾;同步修正 `init_skill.ps1`/`validate_skill.ps1` 的路徑推導邏輯(原本要往上兩層才到 repo root,現在只要一層),並更新所有寫死路徑字串的文件(`SKILL.md`、`skill-structure-guide.md`、`.gitignore`、`README.md`、測試固件等)。歷史 `decision-log.md` 條目的文字本身不回頭改,只在這裡加註說明。
+
+## 2026-12-05 — baseline 從「選用」改成「固定建立」
+
+**背景**:使用者原始需求清單的 8 個項目(CLAUDE.md/memory.md、plan、env、reference、input、script、output、tmp)裡,我把 `references/`、`scripts/`、`STATE.md`、`.dev/env/` 設計成選用(要帶 `-With*` 旗標才建),理由是「不要建空殼資料夾」。但這個「選用」是我自己的工程判斷,沒有明確跟使用者確認適用於每個 skill 的 baseline。使用者實際看到 `fin-agent` 只有 `SKILL.md`、`references/`、`.dev/{plan,tests,tmp}` 後,指出沒有按照他的要求初始化。
+
+> **注意**:上面「初始設計」條目裡說的「只有在真的需要時才建立」,對 `references/`、`scripts/`、`STATE.md`、`.dev/env/` 這四項已經不適用——現在這四項固定建立,只有 `assets/`(不在使用者原始清單裡)還維持選用。
+
+**關鍵決策**:
+1. `init_skill.ps1` 移除 `-WithState`/`-WithEnv`/`-WithReferences`/`-WithScripts` 四個旗標,改成一律建立;只保留 `-WithAssets`。
+2. `validate_skill.ps1` 的「空殼資料夾建議移除」檢查,拿掉 `references`/`scripts`(現在空著是正常狀態),只留 `assets`。
+3. `STATE.md` 固定建立後,為了不讓「死文件」WARN 變成每個 skill 都會有的無意義雜訊,規定:若暫時沒有跨對話狀態需求,SKILL.md 本文至少要寫一句「目前未使用,保留給未來需要時使用」。
+4. 回頭用 `init_skill.ps1 -Update` 幫 `fin-agent`、`skill-creator` 補齊缺的 `STATE.md`、`scripts/`(fin-agent)、`.dev/env/.env.example`,並在兩者的 SKILL.md 補上 STATE.md 的「目前未使用」說明。
+5. 順手修正一個小 bug:`-Update` backfill 時,若資料夾已經有真實內容(例如 `references/financial-data-policy.md`),腳本之前還是會多塞一個 `.gitkeep` 進去——改成先檢查資料夾是否已有任何內容,有就跳過,不再製造多餘的空殼標記檔。

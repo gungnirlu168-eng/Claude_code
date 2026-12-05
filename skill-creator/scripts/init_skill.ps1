@@ -1,19 +1,16 @@
 ﻿<#
 依三層式規範,建立或更新一個 Claude Code skill 的骨架。
+SKILL.md、STATE.md、references/、scripts/、.dev/{plan,env,tests,tmp} 一律固定建立(baseline)。
+assets/ 仍是選用,帶 -WithAssets 才會建。
 
 用法:
-    powershell -File scripts/init_skill.ps1 -Name <skill-name> [-Update]
-                [-WithState] [-WithEnv] [-WithReferences] [-WithScripts] [-WithAssets]
+    powershell -File scripts/init_skill.ps1 -Name <skill-name> [-Update] [-WithAssets]
 
 詳見 skill-creator/references/skill-structure-guide.md
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Name,
     [switch]$Update,
-    [switch]$WithState,
-    [switch]$WithEnv,
-    [switch]$WithReferences,
-    [switch]$WithScripts,
     [switch]$WithAssets
 )
 
@@ -22,7 +19,7 @@ $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $SkillCreatorDir = Split-Path -Parent $ScriptDir
 $TemplatesDir = Join-Path $SkillCreatorDir "assets\templates"
-$SkillsDir = Split-Path -Parent $SkillCreatorDir   # 現在就是 repo root(skill 資料夾直接放在根目錄下,不再多一層 skills/)
+$SkillsDir = Split-Path -Parent $SkillCreatorDir   # repo root(skill 資料夾直接放在根目錄下)
 $ProjectRoot = $SkillsDir
 
 if ($Name -notmatch '^[a-z0-9]+(-[a-z0-9]+)*$') {
@@ -62,6 +59,17 @@ function Write-IfAbsent {
     return "已建立"
 }
 
+function Write-DirPlaceholderIfEmpty {
+    # 只有「資料夾不存在,或存在但完全沒有任何檔案」時才補 .gitkeep;
+    # 已經有其他真實內容(例如 references/xxx.md)就不要再塞一個多餘的 .gitkeep。
+    param([string]$DirPath)
+    $hasContent = (Test-Path $DirPath) -and ((Get-ChildItem $DirPath -Force | Measure-Object).Count -gt 0)
+    if ($hasContent) {
+        return "已有內容,略過"
+    }
+    return (Write-IfAbsent (Join-Path $DirPath ".gitkeep") "")
+}
+
 function Ensure-GitignoreRules {
     $gitignorePath = Join-Path $ProjectRoot ".gitignore"
     $snippetLines = Get-Content (Join-Path $TemplatesDir "gitignore.template") | Where-Object { $_.Trim() -ne "" }
@@ -82,35 +90,25 @@ function Ensure-GitignoreRules {
 $today = Get-Date -Format "yyyy-MM-dd"
 $report = @()
 
-$stateSection = ""
-if ($WithState) {
-    $stateSection = @'
+$stateSection = @'
 
 ## 自管狀態
 
-- 讀取時機:TODO(例如每次被觸發時先讀 `STATE.md`)
+- 讀取時機:TODO(例如每次被觸發時先讀 `STATE.md`;若目前未使用,寫「目前未使用,保留給未來需要跨對話狀態時使用」)
 - 寫回時機:TODO(例如完成一次任務後更新 `STATE.md`)
 '@
-}
 
 $skillMd = Render-Template -TemplateName "SKILL.md.template" -Replacements @{ skill_name = $Name; STATE_SECTION = $stateSection }
 $report += [pscustomobject]@{ Item = "SKILL.md"; Status = (Write-IfAbsent (Join-Path $SkillDir "SKILL.md") $skillMd) }
 
-if ($WithState) {
-    $stateMd = Render-Template -TemplateName "STATE.md.template" -Replacements @{ skill_name = $Name }
-    $report += [pscustomobject]@{ Item = "STATE.md"; Status = (Write-IfAbsent (Join-Path $SkillDir "STATE.md") $stateMd) }
-}
+$stateMd = Render-Template -TemplateName "STATE.md.template" -Replacements @{ skill_name = $Name }
+$report += [pscustomobject]@{ Item = "STATE.md"; Status = (Write-IfAbsent (Join-Path $SkillDir "STATE.md") $stateMd) }
 
-$optionalDirs = @(
-    @{ Flag = $WithReferences.IsPresent; Name = "references" },
-    @{ Flag = $WithScripts.IsPresent; Name = "scripts" },
-    @{ Flag = $WithAssets.IsPresent; Name = "assets" }
-)
-foreach ($d in $optionalDirs) {
-    if ($d.Flag) {
-        $keep = Join-Path $SkillDir "$($d.Name)\.gitkeep"
-        $report += [pscustomobject]@{ Item = "$($d.Name)/"; Status = (Write-IfAbsent $keep "") }
-    }
+$baselineDirs = @("references", "scripts")
+if ($WithAssets) { $baselineDirs += "assets" }
+foreach ($dirName in $baselineDirs) {
+    $dirPath = Join-Path $SkillDir $dirName
+    $report += [pscustomobject]@{ Item = "$dirName/"; Status = (Write-DirPlaceholderIfEmpty $dirPath) }
 }
 
 $planMd = Render-Template -TemplateName "plan_decision-log.md.template" -Replacements @{ skill_name = $Name; date = $today }
@@ -120,17 +118,15 @@ $handoffMd = Render-Template -TemplateName "plan_handoff.md.template" -Replaceme
 $report += [pscustomobject]@{ Item = ".dev/plan/handoff.md"; Status = (Write-IfAbsent (Join-Path $SkillDir ".dev\plan\handoff.md") $handoffMd) }
 
 foreach ($sub in @("input", "output")) {
-    $keep = Join-Path $SkillDir ".dev\tests\$sub\.gitkeep"
-    $report += [pscustomobject]@{ Item = ".dev/tests/$sub/"; Status = (Write-IfAbsent $keep "") }
+    $dirPath = Join-Path $SkillDir ".dev\tests\$sub"
+    $report += [pscustomobject]@{ Item = ".dev/tests/$sub/"; Status = (Write-DirPlaceholderIfEmpty $dirPath) }
 }
 
-$tmpKeep = Join-Path $SkillDir ".dev\tmp\.gitkeep"
-$report += [pscustomobject]@{ Item = ".dev/tmp/"; Status = (Write-IfAbsent $tmpKeep "") }
+$tmpDir = Join-Path $SkillDir ".dev\tmp"
+$report += [pscustomobject]@{ Item = ".dev/tmp/"; Status = (Write-DirPlaceholderIfEmpty $tmpDir) }
 
-if ($WithEnv) {
-    $envExample = Join-Path $SkillDir ".dev\env\.env.example"
-    $report += [pscustomobject]@{ Item = ".dev/env/.env.example"; Status = (Write-IfAbsent $envExample "# TODO: 列出需要的環境變數名稱,值留空或填假值`n") }
-}
+$envExample = Join-Path $SkillDir ".dev\env\.env.example"
+$report += [pscustomobject]@{ Item = ".dev/env/.env.example"; Status = (Write-IfAbsent $envExample "# TODO: 列出需要的環境變數名稱,值留空或填假值`n") }
 
 $gitignoreUpdated = Ensure-GitignoreRules
 

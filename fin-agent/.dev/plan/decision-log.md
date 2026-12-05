@@ -25,3 +25,7 @@
 > **注意**:上面條目裡提到的 `skills/<name>` 路徑都是當時的描述,現在 `fin-agent` 已經直接在 repo 根目錄下,不是 `skills/fin-agent/`。
 
 **決策**:用 `git mv skills/fin-agent fin-agent` 搬移,`SKILL.md`、`references/financial-data-policy.md`、`handoff.md` 裡寫死的路徑字串都同步更新(詳細清單見 `skill-creator` 的 decision-log 對應條目)。
+
+## 2026-12-05 — 補齊缺的 baseline(STATE.md、scripts/、.dev/env/)
+
+**背景**:最初用 `-WithReferences` 建立,只有 `references/`,缺了使用者原始 8 項清單裡的 `script`、`env`、`STATE.md`(CLAUDE.md/memory.md 對應項)。使用者看了實際內容後指出沒有按要求初始化。`skill-creator` 已改成這些項目一律固定建立(詳見 `skill-creator` 的 decision-log),這裡用 `init_skill.ps1 -Update` 回頭補齊,並在 `SKILL.md` 加上 `STATE.md`/`scripts/` 目前未使用的說明。
